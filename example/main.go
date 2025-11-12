@@ -3,9 +3,11 @@ package main
 import (
 	"fmt"
 	"math"
+
 	//"os"
 	"runtime"
 	"strconv"
+
 	//"strings"
 	"time"
 
@@ -14,6 +16,8 @@ import (
 	"github.com/cogentcore/webgpu/wgpu"
 	"github.com/go-gl/glfw/v3.3/glfw"
 )
+
+var dpr = 2.0
 
 type snap struct {
 	axes    []float32
@@ -38,7 +42,7 @@ func main() {
 	}
 	defer window.Destroy()
 
-	c, err := cobalt.Init(window, 1440, 810)
+	c, err := cobalt.Init(window, int(1440*dpr), int(810*dpr))
 	defer cobalt.Reset(c)
 
 	if err != nil {
@@ -47,18 +51,18 @@ func main() {
 
 	c.Viewport.Zoom = 1.0
 
-/*
-    fb := &cobalt.FrameBufferNode{
-    	Label: "fb test",
-		Format:   c.Config.Format,
-		//GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
-		Usage:    wgpu.TextureUsageTextureBinding | wgpu.TextureUsageCopyDst | wgpu.TextureUsageRenderAttachment,
-		MipCount: 1,
-    }
+	/*
+	       fb := &cobalt.FrameBufferNode{
+	       	Label: "fb test",
+	   		Format:   c.Config.Format,
+	   		//GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING
+	   		Usage:    wgpu.TextureUsageTextureBinding | wgpu.TextureUsageCopyDst | wgpu.TextureUsageRenderAttachment,
+	   		MipCount: 1,
+	       }
 
-    _ = fb.Init(c)
-    c.Nodes = append(c.Nodes, fb)
-    */
+	       _ = fb.Init(c)
+	       c.Nodes = append(c.Nodes, fb)
+	*/
 
 	ta := &cobalt.TileAtlasNode{
 		TexturePath: "./assets/tileset.png",
@@ -81,7 +85,6 @@ func main() {
 		_ = tl.Init(c)
 		c.Nodes = append(c.Nodes, tl)
 	}
-	
 
 	ss := &cobalt.SpritesheetNode{
 		SpritesheetJsonPath: "./assets/spritesheet.json",
@@ -113,20 +116,19 @@ func main() {
 	// returns a unique spriteId that can be used to modify it later
 	sid := sn.AddSprite(c, "hero_idle_look_forward-0.png", [2]float32{2400.0, 1850.0}, [2]float32{1.0, 1.0}, [4]float32{0.0, 0.0, 1.0, 0.0}, 1.0, 0.0)
 
-/*
-	blit := &cobalt.BlitNode{
-		SourceFb: fb,
-	}
+	/*
+		blit := &cobalt.BlitNode{
+			SourceFb: fb,
+		}
 
-	err = blit.Init(c)
+		err = blit.Init(c)
 
-	if err != nil {
-		panic(err)
-	}
-	c.Nodes = append(c.Nodes, blit)
+		if err != nil {
+			panic(err)
+		}
+		c.Nodes = append(c.Nodes, blit)
 	*/
-	
-	
+
 	window.SetSizeCallback(func(w *glfw.Window, width, height int) {
 		updateWindowSize(w, c, width, height)
 	})
@@ -279,7 +281,7 @@ func updateWindowSize(w *glfw.Window, c *cobalt.State, width, height int) {
 
 	//width = fbw
 	//height = fbh
-    //fmt.Println("passed dims:", width, height)
+	//fmt.Println("passed dims:", width, height)
 	//fmt.Println("phsical pixels:", fbw, fbh)
 	//fmt.Println("logical points:", ww, wh)
 	//fmt.Println("scale:", sx, sy)
@@ -294,40 +296,39 @@ func updateWindowSize(w *glfw.Window, c *cobalt.State, width, height int) {
 	           1792x1120
 	*/
 
-
 	width, height = w.GetSize() // logical points
 	idealWidth := 480.0
-	
+
+	fw, fh := float64(width)*dpr, float64(height)*dpr
+
 	// scaleFactor must be an integer because we get weird texture artifacts like blurring/shimmering/uneven
 	// lines when trying to render at certain float scale values (e.g., 3.0145833333333334)
-	scaleFactor := math.Round(float64(width) / idealWidth)
+	scaleFactor := math.Round(fw / idealWidth)
 
 	if scaleFactor == 0 {
 		scaleFactor = 1
 	}
 
-	gameWidth := math.Round(float64(width) / scaleFactor)
-	gameHeight := math.Round(float64(height) / scaleFactor)
-    
+	gameWidth := math.Round(fw / scaleFactor)
+	gameHeight := math.Round(fh / scaleFactor)
 
-/*
-	// Pick your desired virtual/base size (or target aspect).
-	const idealW = 480
-	const idealH = 270 // pick something that matches your game’s aspect
+	/*
+		// Pick your desired virtual/base size (or target aspect).
+		const idealW = 480
+		const idealH = 270 // pick something that matches your game’s aspect
 
-	// If you want to FILL the whole window with NO OFFSETS and accept stretch,
-	// use non-uniform integer scale:
-	scaleX := fbw/ idealW // integer division (floors)
-	scaleY := fbh / idealH
-	if scaleX < 1 { scaleX = 1 }
-	if scaleY < 1 { scaleY = 1 }
+		// If you want to FILL the whole window with NO OFFSETS and accept stretch,
+		// use non-uniform integer scale:
+		scaleX := fbw/ idealW // integer division (floors)
+		scaleY := fbh / idealH
+		if scaleX < 1 { scaleX = 1 }
+		if scaleY < 1 { scaleY = 1 }
 
-	// Compute the game/canvas size so it divides the window EXACTLY.
-	gameWidth := fbw / scaleX  // exact integer
-	gameHeight := fbh / scaleY  // exact integer
+		// Compute the game/canvas size so it divides the window EXACTLY.
+		gameWidth := fbw / scaleX  // exact integer
+		gameHeight := fbh / scaleY  // exact integer
 
-*/
-
+	*/
 
 	fmt.Println("gw:", gameWidth, "gh:", gameHeight)
 	// renderer.canvasScale = scaleFactor
@@ -336,9 +337,9 @@ func updateWindowSize(w *glfw.Window, c *cobalt.State, width, height int) {
 	cobalt.SetViewportDimensions(c, int(gameWidth), int(gameHeight))
 
 	//c.Config.Width  = uint32(fbw)
-    //c.Config.Height = uint32(fbh)
-    //c.Surface.Configure(c.Config)
-    //fmt.Println("weee..")
+	//c.Config.Height = uint32(fbh)
+	//c.Surface.Configure(c.Config)
+	//fmt.Println("weee..")
 }
 
 /*
