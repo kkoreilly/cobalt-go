@@ -1,6 +1,6 @@
 module github.com/mreinstein/cobalt-go
 
-go 1.25.1
+go 1.23.4
 
 require (
 	github.com/cogentcore/webgpu v0.23.0
